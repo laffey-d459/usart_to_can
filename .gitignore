@@ -1,0 +1,9 @@
+.vscode/
+mdk/Objects/
+mdk/Listings/
+mdk/DebugConfig/
+mdk/project.uvoptx
+mdk/EventRecorderStub.scvd
+mdk/project.uvguix.ASUS
+mdk/JLinkSettings.ini
+mdk/JLinkLog.txt
