@@ -17,6 +17,15 @@ void board_init(void)
     nvic_init_struct.NVIC_IRQChannelPreemptionPriority = 3;
     nvic_init_struct.NVIC_IRQChannelSubPriority = 0;
     NVIC_Init(&nvic_init_struct);
+    nvic_init_struct.NVIC_IRQChannel = USB_HP_CAN1_TX_IRQn;
+    nvic_init_struct.NVIC_IRQChannelPreemptionPriority = 2;
+    nvic_init_struct.NVIC_IRQChannelSubPriority = 0;
+    nvic_init_struct.NVIC_IRQChannelCmd = ENABLE;
+    NVIC_Init(&nvic_init_struct);
+    nvic_init_struct.NVIC_IRQChannel = USB_LP_CAN1_RX0_IRQn;
+    nvic_init_struct.NVIC_IRQChannelPreemptionPriority = 2;
+    nvic_init_struct.NVIC_IRQChannelSubPriority = 1;
+    NVIC_Init(&nvic_init_struct);
 
     bsp_periph_clock_init();
 
@@ -27,4 +36,6 @@ void board_init(void)
     bsp_dma1_ch7_init();
 
     bsp_uart2_init();
+
+    bsp_can_init();
 }

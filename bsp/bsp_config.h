@@ -8,6 +8,7 @@
 #include "bsp_gpio.h"
 #include "bsp_dma.h"
 #include "bsp_uart.h"
+#include "bsp_can.h"
 
 void board_init(void);
 
