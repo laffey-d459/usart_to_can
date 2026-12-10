@@ -277,7 +277,7 @@
               <OCR_RVCT4>
                 <Type>1</Type>
                 <StartAddress>0x8000000</StartAddress>
-                <Size>0x10000</Size>
+                <Size>0xf800</Size>
               </OCR_RVCT4>
               <OCR_RVCT5>
                 <Type>1</Type>
@@ -399,6 +399,11 @@
               <FileType>1</FileType>
               <FilePath>..\user\task_com.c</FilePath>
             </File>
+            <File>
+              <FileName>task_data.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\user\task_data.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -433,6 +438,11 @@
               <FileName>bsp_can.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\bsp\bsp_can.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_eeprom.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\bsp\bsp_eeprom.c</FilePath>
             </File>
           </Files>
         </Group>

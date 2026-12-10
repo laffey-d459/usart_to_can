@@ -9,6 +9,7 @@
 #include "bsp_dma.h"
 #include "bsp_uart.h"
 #include "bsp_can.h"
+#include "bsp_eeprom.h"
 
 void board_init(void);
 

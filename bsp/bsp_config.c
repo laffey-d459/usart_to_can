@@ -1,5 +1,6 @@
 #include "bsp_config.h"
 #include "misc.h"
+#include "task_data.h"
 
 /// @brief 板级初始化
 /// @param void
@@ -28,6 +29,8 @@ void board_init(void)
     NVIC_Init(&nvic_init_struct);
 
     bsp_periph_clock_init();
+
+    task_data_init();
 
     bsp_gpio_usart2_init();
     bsp_gpio_can_init();
