@@ -4,7 +4,6 @@
 #include "stm32f10x.h"
 
 #include "bsp_clock.h"
-#include "bsp_delay.h"
 #include "bsp_gpio.h"
 #include "bsp_dma.h"
 #include "bsp_uart.h"

@@ -1,0 +1,52 @@
+{
+    "version": "2.0.0",
+    "last_output_path": "D:/ProgramData/mcu_project/stm/f103/标准库/usart_to_can/communication/usart/sreg_dict.c",
+    "created_time": "2026-12-10 22:33:04",
+    "modified_time": "2026-12-11 18:26:59",
+    "perm_options": [
+        "SREG_PERM_RW",
+        "SREG_PERM_RO",
+        "SREG_PERM_WO"
+    ],
+    "include_headers": [
+        "bsp_config.h"
+    ],
+    "entries": [
+        {
+            "obj_addr": "0x0001",
+            "var_c_type": "uint8_t",
+            "var_name": "device_addr",
+            "group_desc": "设备地址",
+            "var_type": "1",
+            "perm": "SREG_PERM_RW",
+            "has_callback": "0"
+        },
+        {
+            "obj_addr": "0x0002",
+            "var_c_type": "uint16_t",
+            "var_name": "usart_baund",
+            "group_desc": "USART 波特率",
+            "var_type": "2",
+            "perm": "SREG_PERM_RW",
+            "has_callback": "0"
+        },
+        {
+            "obj_addr": "0x0004",
+            "var_c_type": "CAN_InitTypeDef",
+            "var_name": "can_initstruct.CAN_Prescaler",
+            "group_desc": "CAN 时钟分频",
+            "var_type": "2",
+            "perm": "SREG_PERM_RW",
+            "has_callback": "0"
+        },
+        {
+            "obj_addr": "0x0005",
+            "var_c_type": "uint16_t",
+            "var_name": "can_bit_time",
+            "group_desc": "CAN 位时间",
+            "var_type": "2",
+            "perm": "SREG_PERM_RW",
+            "has_callback": "0"
+        }
+    ]
+}

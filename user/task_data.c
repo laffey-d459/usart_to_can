@@ -7,10 +7,11 @@ uint16_t VirtAddVarTab[VADDR_TOTAL] = {
     VADDR_CAN_CLOCK_PSC,
     VADDR_CAN_BIT_TIME};
 
-uint16_t device_version = 0x001; // 固件版本
+uint16_t device_version = 0x001;                          // 固件版本
+uint16_t can_bit_time = 0x0C | (0x03 << 5) | (0x00 << 9); // CAN 通信位时间
 
 extern uint16_t usart_baund;
-extern uint16_t device_addr;
+extern uint8_t device_addr;
 extern CAN_InitTypeDef can_initstruct;
 
 void task_data_init(void)
@@ -38,10 +39,7 @@ void task_data_init(void)
         {
             return;
         }
-        t_data = (can_initstruct.CAN_BS1 + 1) |
-                 ((can_initstruct.CAN_BS2 + 1) << 5) |
-                 ((can_initstruct.CAN_SJW + 1) << 9);
-        if (EE_WriteVariable(VADDR_CAN_BIT_TIME, t_data) != FLASH_COMPLETE)
+        if (EE_WriteVariable(VADDR_CAN_BIT_TIME, can_bit_time) != FLASH_COMPLETE)
         {
             return;
         }
@@ -51,14 +49,17 @@ void task_data_init(void)
     }
 
     // 正常读取配置
-    EE_ReadVariable(VADDR_DEVICE_ADDR, &device_addr);
+    if (EE_ReadVariable(VADDR_DEVICE_ADDR, &t_data) == 0)
+    {
+        device_addr = t_data;
+    }
     EE_ReadVariable(VADDR_USART_BAUND, &usart_baund);
     EE_ReadVariable(VADDR_CAN_CLOCK_PSC, &can_initstruct.CAN_Prescaler);
-    if (EE_ReadVariable(VADDR_CAN_BIT_TIME, &t_data) == 0)
+    if (EE_ReadVariable(VADDR_CAN_BIT_TIME, &can_bit_time) == 0)
     {
-        can_initstruct.CAN_BS1 = (t_data & 0x1F) - 1;
-        can_initstruct.CAN_BS2 = ((t_data >> 5) & 0x0F) - 1;
-        can_initstruct.CAN_SJW = ((t_data >> 9) & 0x07) - 1;
+        can_initstruct.CAN_BS1 = (can_bit_time & 0x1F) - 1;
+        can_initstruct.CAN_BS2 = ((can_bit_time >> 5) & 0x0F) - 1;
+        can_initstruct.CAN_SJW = ((can_bit_time >> 9) & 0x07) - 1;
     }
 }
 

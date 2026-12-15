@@ -1,0 +1,27 @@
+#include "sreg_dict.h"
+
+sreg_struct_t sreg_dict_table[] = {
+    {1, SREG_PERM_RW, &device_addr, 0}, // 设备地址
+    {2, SREG_PERM_RW, &usart_baund, 0}, // USART 波特率
+    {2, SREG_PERM_RW, &can_initstruct.CAN_Prescaler, 0}, // CAN 时钟分频
+    {2, SREG_PERM_RW, &can_bit_time, 0}, // CAN 位时间
+};
+
+SREG_STATE_T __sreg_get_baseaddr(uint16_t reg_addr, sreg_struct_t **baseaddr)
+{
+    uint16_t i = 0;
+    switch (reg_addr)
+    {
+    case 0x0001: i = 0; break;
+    case 0x0002: i = 1; break;
+    case 0x0004: i = 2; break;
+    case 0x0005: i = 3; break;
+    default: return SREG_INVAL_ADDR;
+    }
+    if(baseaddr!=0)
+    {
+        *baseaddr = &sreg_dict_table[i];
+    }
+
+    return SREG_OK;
+}

@@ -1,0 +1,30 @@
+#ifndef __SREG_DICT_H
+#define __SREG_DICT_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
+/* ====================================== INCLUDE ====================================== */
+
+#include "sreg_def.h"
+#include "bsp_config.h"
+
+/* ========================================================================================= */
+
+/* ====================================== EXTERN ====================================== */
+
+extern sreg_struct_t sreg_dict_table[];
+extern uint8_t device_addr;
+extern uint16_t usart_baund;
+extern CAN_InitTypeDef can_initstruct;
+extern uint16_t can_bit_time;
+
+/* ========================================================================================= */
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
