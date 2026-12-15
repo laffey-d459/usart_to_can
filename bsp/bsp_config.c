@@ -10,10 +10,6 @@ void board_init(void)
     NVIC_PriorityGroupConfig(NVIC_PriorityGroup_4);
     NVIC_InitTypeDef nvic_init_struct;
     nvic_init_struct.NVIC_IRQChannelCmd = ENABLE;
-    nvic_init_struct.NVIC_IRQChannel = DMA1_Channel7_IRQn;
-    nvic_init_struct.NVIC_IRQChannelPreemptionPriority = 4;
-    nvic_init_struct.NVIC_IRQChannelSubPriority = 0;
-    NVIC_Init(&nvic_init_struct);
     nvic_init_struct.NVIC_IRQChannel = USART2_IRQn;
     nvic_init_struct.NVIC_IRQChannelPreemptionPriority = 3;
     nvic_init_struct.NVIC_IRQChannelSubPriority = 0;

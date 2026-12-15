@@ -1,5 +1,7 @@
 #include "bsp_dma.h"
 
+uint8_t dma_usart_rx_buf[DMA_USART_RX_BUF_SIZE] = {0};
+
 /// @brief dma1_ch6初始化
 /// @param void
 /// @return void
@@ -46,9 +48,6 @@ void bsp_dma1_ch7_init(void)
     DMA_InitStruct.DMA_Priority = DMA_Priority_Medium;
 
     DMA_Init(DMA1_Channel7, &DMA_InitStruct);
-
-    DMA_ClearITPendingBit(DMA1_IT_TC7);
-    DMA_ITConfig(DMA1_Channel7, DMA_IT_TC, ENABLE);
 
     DMA_Cmd(DMA1_Channel7, DISABLE);
 }

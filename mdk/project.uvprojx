@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER</Define>
               <Undefine></Undefine>
-              <IncludePath>..\bsp;..\user;..\library;..\system;..\hardwire;..\common\commom_crc;..\common\common_ring_buffer;..\common\common_serial</IncludePath>
+              <IncludePath>..\bsp;..\user;..\library;..\system;..\hardwire;..\communication\usart;..\common\common_crc;..\common\common_soft_register;..\common\common_ring_buffer;..\common\common_serial</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -418,6 +418,11 @@
               <FileName>bsp_clock.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\bsp\bsp_clock.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_delay.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\bsp\bsp_delay.c</FilePath>
             </File>
             <File>
               <FileName>bsp_dma.c</FileName>
@@ -583,6 +588,36 @@
               <FileName>stm32f10x_wwdg.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\library\stm32f10x_wwdg.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>common</GroupName>
+          <Files>
+            <File>
+              <FileName>crc_check.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\common\common_crc\crc_check.c</FilePath>
+            </File>
+            <File>
+              <FileName>soft_register.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\common\common_soft_register\soft_register.c</FilePath>
+            </File>
+            <File>
+              <FileName>block_ring_buf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\common\common_ring_buffer\block_ring_buf.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>com_usart</GroupName>
+          <Files>
+            <File>
+              <FileName>sreg_dict.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\communication\usart\sreg_dict.c</FilePath>
             </File>
           </Files>
         </Group>

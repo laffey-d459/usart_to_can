@@ -22,6 +22,8 @@ void bsp_uart2_init(void)
 
     USART_ClearITPendingBit(USART2, USART_IT_IDLE);
     USART_ITConfig(USART2, USART_IT_IDLE, ENABLE);
+    USART_ClearITPendingBit(USART2, USART_IT_TC);
+    USART_ITConfig(USART2, USART_IT_TC, ENABLE);
 
     USART_Cmd(USART2, ENABLE);
 }

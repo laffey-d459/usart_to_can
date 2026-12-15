@@ -1,4 +1,5 @@
 #include "bsp_config.h"
+#include "task_com.h"
 
 void NMI_Handler(void)
 {
@@ -48,22 +49,25 @@ void SysTick_Handler(void)
 {
 }
 
-void DMA1_Channel7_IRQHandler(void)
-{
-    if (DMA1->ISR & (1 << 25))
-    {
-
-        DMA1->IFCR = (1 << 25);
-    }
-}
-
 void USART2_IRQHandler(void)
 {
-    if (USART2->SR & (1 << 4))
-    {
+    uint32_t t_sr = USART2->SR;
 
+    if ((t_sr & (1 << 4)) != 0) // IDLE
+    {
         (void)USART2->SR;
         (void)USART2->DR;
+
+        DMA1_Channel6->CCR &= (uint16_t)(~DMA_CCR6_EN);
+        task_analy_usart_frame(dma_usart_rx_buf, sizeof(dma_usart_rx_buf) - DMA1_Channel6->CNDTR);
+        start_usart_rx_dma((uint32_t)dma_usart_rx_buf, DMA_USART_RX_BUF_SIZE);
+    }
+
+    if ((t_sr & (1 << 6)) != 0) // TC
+    {
+        USART2->SR &= ~(1 << 6);
+
+        task_send_callback();
     }
 }
 
