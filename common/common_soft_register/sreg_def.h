@@ -48,7 +48,7 @@ extern "C"
     {
         const size_t var_size;  // 变量的字节大小
         const SREG_PERM_T perm; // 读写权限
-        const void *var_addr;   // 变量地址
+        void * const var_addr;   // 变量地址
 
         sreg_func write_callback; /**@brief 写寄存器回调函数
                                    * @param hsreg_table (类型 sreg_struct_t*)软件寄存器注册表
