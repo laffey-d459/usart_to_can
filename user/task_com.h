@@ -18,13 +18,14 @@ enum
 
 typedef struct
 {
+    uint8_t cmd;       // 指令码
     uint8_t *buf;      // 数据缓存区
     uint8_t byte_size; // 数据字节大小
 } tcom_mes_t;
 
 void task_com_init(void);
 void task_analy_usart_frame(uint8_t *buf, size_t byte_size);
-uint8_t task_send_usart(uint8_t *buf, size_t byte_size);
+uint8_t tcom_post_mes(tcom_mes_t *pmes);
 void task_send_callback(void);
 
 #endif

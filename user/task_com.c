@@ -2,7 +2,6 @@
 #include "bsp_config.h"
 #include "crc_check.h"
 #include "block_ring_buf.h"
-#include "soft_register.h"
 #include "task_can.h"
 #include "task_data.h"
 #include <string.h>
@@ -15,8 +14,6 @@ brb_t h_rb_usart_tx = {0};
 uint8_t usart_tx_buf[USART_TX_BUF_SIZE] = {0};
 
 static volatile uint8_t is_senging = 0; // 发送中标志
-
-static uint8_t tcom_tdata_callback(void *ptdata_mes);
 
 void task_com_init(void)
 {
@@ -64,7 +61,6 @@ void task_analy_usart_frame(uint8_t *buf, size_t byte_size)
         }
         tdata_mes.cmd = FUNC_CODE_READ_SINGLE;
         memcpy(&tdata_mes.sreg_addr, &buf[2], 2);
-        tdata_mes.tdata_mes_callback = tcom_tdata_callback;
         tdata_post_mes(&tdata_mes);
         break;
     case FUNC_CODE_WRITE_SINGLE:
@@ -74,7 +70,6 @@ void task_analy_usart_frame(uint8_t *buf, size_t byte_size)
         }
         tdata_mes.cmd = FUNC_CODE_WRITE_SINGLE;
         memcpy(&tdata_mes.sreg_addr, &buf[2], 4);
-        tdata_mes.tdata_mes_callback = tcom_tdata_callback;
         tdata_post_mes(&tdata_mes);
         break;
     case FUNC_CODE_CAN_RECE_FRAME:
@@ -88,28 +83,40 @@ void task_analy_usart_frame(uint8_t *buf, size_t byte_size)
     }
 }
 
-/// @brief 发送一帧完整的 USART 帧
-/// @param buf 帧缓存区
-/// @param byte_size 帧的字节大小
-/// @retval 0 发送成功
-/// @retval 1 发送失败
-uint8_t task_send_usart(uint8_t *buf, size_t byte_size)
+/// @brief 邮递要通过串口发送的消息
+/// @param pmes 消息结构体
+/// @retval 0 邮递成功
+/// @retval 1 邮递失败
+/// @note 内部自动给帧头添加设备地址、功能码，给帧尾添加 CRC8 校验
+uint8_t tcom_post_mes(tcom_mes_t *pmes)
 {
-    if (brb_write(&h_rb_usart_tx, buf, byte_size) == RBUF_OK)
+    uint8_t t_mes[USART_MAX_REBACK_FRAME_SIZE];
+
+    // 组帧：添加设备地址+功能码+CRC8
+    t_mes[0] = device_addr;
+    t_mes[1] = pmes->cmd;
+    memcpy(&t_mes[2], pmes->buf, pmes->byte_size);
+    size_t t_data_size = 2 + pmes->byte_size;
+    t_mes[t_data_size] = crc8_smbus(t_mes, t_data_size);
+
+    // 写入发送缓存区
+    if (brb_write(&h_rb_usart_tx, t_mes, t_data_size + 1) != RBUF_OK)
     {
-        if (is_senging != 1)
-        {
-            uint8_t *t_buf = 0;
-            size_t t_size = 0;
-            if (brb_read(&h_rb_usart_tx, (void **)&t_buf, &t_size) == RBUF_OK)
-            {
-                is_senging = 1;
-                start_usart_tx_dma((uint32_t)t_buf, t_size);
-            }
-        }
-        return 0;
+        return 1;
     }
-    return 1;
+
+    // 尝试发送
+    if (is_senging != 1)
+    {
+        uint8_t *t_buf = 0;
+        size_t t_size = 0;
+        if (brb_read(&h_rb_usart_tx, (void **)&t_buf, &t_size) == RBUF_OK)
+        {
+            is_senging = 1;
+            start_usart_tx_dma((uint32_t)t_buf, t_size);
+        }
+    }
+    return 0;
 }
 
 /// @brief 发送完成回调函数
@@ -130,20 +137,4 @@ void task_send_callback(void)
     {
         is_senging = 0;
     }
-}
-
-/// @brief 寄存器操作回调
-/// @param ptdata_mes 回调消息
-/// @retval 0 回调成功
-/// @retval 1 回调失败
-static uint8_t tcom_tdata_callback(void *ptdata_mes)
-{
-    uint8_t t_mes[USART_MAX_REBACK_FRAME_SIZE];
-    tcom_mes_t *t_ptdata_mes = (tcom_mes_t *)ptdata_mes;
-
-    t_mes[0] = device_addr;
-    memcpy(&t_mes[1], t_ptdata_mes->buf, t_ptdata_mes->byte_size);
-    size_t t_data_size = 1 + t_ptdata_mes->byte_size;
-    t_mes[t_data_size] = crc8_smbus(t_mes, t_data_size);
-    return task_send_usart(t_mes, t_data_size + 1);
 }

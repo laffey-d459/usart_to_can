@@ -10,6 +10,7 @@
 #define CAN_TX_BUF_SIZE (1024 * 4)
 
 void task_can_init(void);
+void tcan_analy_frame(uint8_t *buf, size_t byte_size);
 uint8_t tcan_send(uint8_t *buf, size_t byte_size);
 void tcan_send_callback(void);
 

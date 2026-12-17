@@ -23,6 +23,19 @@ void task_can_init(void)
     brb_init(&h_rb_can_tx, &rb_initstruct);
 }
 
+/// @brief 解析一帧完整的 CAN 帧
+/// @param buf 帧缓存区
+/// @param byte_size 帧的字节大小
+/// @return void
+void tcan_analy_frame(uint8_t *buf, size_t byte_size)
+{
+    tcom_mes_t tcom_mes;
+    tcom_mes.cmd = FUNC_CODE_CAN_RECE_FRAME;
+    tcom_mes.buf = buf;
+    tcom_mes.byte_size = byte_size;
+    tcom_post_mes(&tcom_mes);
+}
+
 /// @brief 发送一帧完整的 CAN 帧
 /// @param buf 帧缓存区
 /// @param byte_size 帧的字节大小

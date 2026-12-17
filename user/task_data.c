@@ -89,19 +89,19 @@ void task_data(void)
         case FUNC_CODE_READ_SINGLE:
             if (sreg_get_mem_size(t_mes->sreg_addr, &mem_size) == SREG_OK)
             {
-                if (sreg_read(t_mes->sreg_addr, &tcom_buf[3], mem_size) == SREG_OK)
+                if (sreg_read(t_mes->sreg_addr, &tcom_buf[2], mem_size) == SREG_OK)
                 {
-                    tcom_buf[0] = t_mes->cmd;
-                    memcpy(&tcom_buf[1], &t_mes->sreg_addr, 2);
+                    memcpy(tcom_buf, &t_mes->sreg_addr, 2);
                     if (mem_size != 2)
                     {
-                        tcom_buf[4] = 0;
+                        tcom_buf[3] = 0;
                     }
 
                     tcom_mes_t tcom_cb_mes;
+                    tcom_cb_mes.cmd = FUNC_CODE_READ_SINGLE;
                     tcom_cb_mes.buf = tcom_buf;
-                    tcom_cb_mes.byte_size = 5;
-                    t_mes->tdata_mes_callback((void *)&tcom_cb_mes);
+                    tcom_cb_mes.byte_size = 4;
+                    tcom_post_mes(&tcom_cb_mes);
                 }
             }
             break;
@@ -110,13 +110,13 @@ void task_data(void)
             {
                 if (sreg_write(t_mes->sreg_addr, &t_mes->data, mem_size) == SREG_OK)
                 {
-                    tcom_buf[0] = t_mes->cmd;
-                    memcpy(&tcom_buf[1], &t_mes->sreg_addr, 4);
+                    memcpy(tcom_buf, &t_mes->sreg_addr, 4);
 
                     tcom_mes_t tcom_cb_mes;
+                    tcom_cb_mes.cmd = FUNC_CODE_WRITE_SINGLE;
                     tcom_cb_mes.buf = tcom_buf;
-                    tcom_cb_mes.byte_size = 5;
-                    t_mes->tdata_mes_callback((void *)&tcom_cb_mes);
+                    tcom_cb_mes.byte_size = 4;
+                    tcom_post_mes(&tcom_cb_mes);
                 }
             }
             break;

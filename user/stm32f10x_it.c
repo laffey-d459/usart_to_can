@@ -1,7 +1,6 @@
 #include "bsp_config.h"
 #include "task_com.h"
 #include "task_can.h"
-#include "crc_check.h"
 
 extern uint8_t device_addr;
 
@@ -89,14 +88,10 @@ void USB_LP_CAN1_RX0_IRQHandler(void)
 {
     if (CAN1->RF0R & (3 << 0))
     {
-        uint8_t can_frame_buf[1 + 1 + TCAN_FRAME_MAX_SIZE + 1];
-        if (bsp_can_rece_std(&can_frame_buf[2]) == 0)
+        uint8_t can_frame_buf[TCAN_FRAME_MAX_SIZE];
+        if (bsp_can_rece_std(can_frame_buf) == 0)
         {
-            uint8_t t_size = can_frame_buf[3] & 0x0F;
-            can_frame_buf[0] = device_addr;
-            can_frame_buf[1] = FUNC_CODE_CAN_RECE_FRAME;
-            can_frame_buf[1 + 1 + 2 + t_size] = crc8_smbus(can_frame_buf, 1 + 1 + 2 + t_size);
-            task_send_usart(can_frame_buf, 1 + 1 + 2 + t_size + 1);
+            tcan_analy_frame(can_frame_buf, 2 + (can_frame_buf[1] & 0x0F));
         }
     }
 }
