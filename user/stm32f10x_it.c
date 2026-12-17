@@ -1,5 +1,9 @@
 #include "bsp_config.h"
 #include "task_com.h"
+#include "task_can.h"
+#include "crc_check.h"
+
+extern uint8_t device_addr;
 
 void NMI_Handler(void)
 {
@@ -75,8 +79,9 @@ void USB_HP_CAN1_TX_IRQHandler(void)
 {
     if (CAN1->TSR & ((1 << 0) | (1 << 8) | (1 << 16)))
     {
-
         CAN1->TSR |= ((1 << 0) | (1 << 8) | (1 << 16));
+
+        tcan_send_callback();
     }
 }
 
@@ -84,7 +89,14 @@ void USB_LP_CAN1_RX0_IRQHandler(void)
 {
     if (CAN1->RF0R & (3 << 0))
     {
-
-        CAN1->RF0R |= (1 << 5);
+        uint8_t can_frame_buf[1 + 1 + TCAN_FRAME_MAX_SIZE + 1];
+        if (bsp_can_rece_std(&can_frame_buf[2]) == 0)
+        {
+            uint8_t t_size = can_frame_buf[3] & 0x0F;
+            can_frame_buf[0] = device_addr;
+            can_frame_buf[1] = FUNC_CODE_CAN_RECE_FRAME;
+            can_frame_buf[1 + 1 + 2 + t_size] = crc8_smbus(can_frame_buf, 1 + 1 + 2 + t_size);
+            task_send_usart(can_frame_buf, 1 + 1 + 2 + t_size + 1);
+        }
     }
 }

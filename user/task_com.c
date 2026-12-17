@@ -3,11 +3,13 @@
 #include "crc_check.h"
 #include "block_ring_buf.h"
 #include "soft_register.h"
-
+#include "task_can.h"
 #include "task_data.h"
 #include <string.h>
 
 uint8_t device_addr = 1; // 设备地址
+
+extern brb_t h_rb_can_rx;
 
 brb_t h_rb_usart_tx = {0};
 uint8_t usart_tx_buf[USART_TX_BUF_SIZE] = {0};
@@ -74,6 +76,12 @@ void task_analy_usart_frame(uint8_t *buf, size_t byte_size)
         memcpy(&tdata_mes.sreg_addr, &buf[2], 4);
         tdata_mes.tdata_mes_callback = tcom_tdata_callback;
         tdata_post_mes(&tdata_mes);
+        break;
+    case FUNC_CODE_CAN_RECE_FRAME:
+
+        break;
+    case FUNC_CODE_CAN_SEND_FRAME:
+        tcan_send(&buf[2], 10);
         break;
     default:
         break;

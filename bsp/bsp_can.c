@@ -9,7 +9,7 @@ CAN_InitTypeDef can_initstruct = {
     .CAN_AWUM = DISABLE, // 保留
     .CAN_NART = DISABLE, // 发送失败自动重发
     .CAN_RFLM = ENABLE,  // FIFO满时，丢弃新报文
-    .CAN_TXFP = DISABLE, // 报文 ID 越小，越优先发送
+    .CAN_TXFP = ENABLE,  // 先入邮箱先发
 
     // 500k
     .CAN_BS1 = CAN_BS1_13tq,
@@ -80,43 +80,68 @@ void bsp_can_init(void)
     CAN_ITConfig(CAN1, CAN_IT_TME, ENABLE);
 }
 
-/// @brief can 发送消息（标准帧）
-/// @param id 标准帧 ID，范围 0 ~ 0x7FF
+/// @brief CAN 发送标准帧
 /// @param buf 待发数据存放缓冲区指针
-/// @param len 数据长度，范围 0 ~ 8
-/// @retval 0~3 代表邮箱号, 发送成功
-/// @retval 0xFF 代表邮箱已满, 发送失败
-uint8_t can_send_msg(uint32_t id, uint8_t *buf, uint8_t len)
+/// @retval 0 发送成功
+/// @retval 1 发送失败
+/// @note buf 大小必须不小于 10;
+/// @note 格式：CANID[11 : 0]+长度[15 : 12]+数据1[23 : 16]+...+数据8[79: 72];
+uint8_t bsp_can_send_std(uint8_t *buf)
 {
-    CanTxMsg TxMsg;
-    TxMsg.StdId = id;
-    TxMsg.ExtId = 0;
-    TxMsg.IDE = CAN_ID_STD;
-    TxMsg.RTR = CAN_RTR_DATA;
-    TxMsg.DLC = len;
-    memcpy(TxMsg.Data, buf, len);
-    return CAN_Transmit(CAN1, &TxMsg);
-}
-
-/// @brief  CAN 读取 FIFO0 接收到的报文（标准帧）
-/// @param  p_id 收到的标准帧 ID 存放缓存区指针
-/// @param  buf 接收数据存放缓冲区指针
-/// @param  p_len 收到的数据长度存放缓存区指针
-/// @retval 0 代成功读到报文
-/// @retval 1 FIFO0 无报文
-uint8_t can_receive_fifo0(uint32_t *p_id, uint8_t *buf, uint8_t *p_len)
-{
-    CanRxMsg RxMsg;
-
-    if (CAN_MessagePending(CAN1, CAN_FIFO0) == 0)
+    if ((CAN1->TSR & CAN_TSR_TME0) != CAN_TSR_TME0)
     {
         return 1;
     }
 
-    CAN_Receive(CAN1, CAN_FIFO0, &RxMsg);
-    *p_id = RxMsg.StdId;
-    *p_len = RxMsg.DLC;
-    memcpy(buf, RxMsg.Data, *p_len);
+    uint32_t StdId = buf[0] | ((buf[1] & 0x70) << 4);
+    CAN1->sTxMailBox[0].TIR &= 0x01;
+    CAN1->sTxMailBox[0].TIR |= ((StdId << 21) |
+                                CAN_RTR_DATA);
+
+    uint32_t DLC = buf[1] & 0x0F;
+    CAN1->sTxMailBox[0].TDTR &= (uint32_t)0xFFFFFFF0;
+    CAN1->sTxMailBox[0].TDTR |= DLC;
+
+    CAN1->sTxMailBox[0].TDLR = ((buf[2 + 3] << 24) |
+                                (buf[2 + 2] << 16) |
+                                (buf[2 + 1] << 8) |
+                                (buf[2 + 0]));
+    CAN1->sTxMailBox[0].TDHR = ((buf[2 + 7] << 24) |
+                                (buf[2 + 6] << 16) |
+                                (buf[2 + 5] << 8) |
+                                (buf[2 + 4]));
+
+    CAN1->sTxMailBox[0].TIR |= 0x01;
+
+    return 0;
+}
+
+/// @brief CAN 读取接收到的标准帧
+/// @param buf 存放读取的数据的缓冲区
+/// @retval 0 成功读到报文
+/// @retval 1 FIFO0 无报文
+/// @note buf 大小必须不小于 10;
+/// @note 格式：CANID[11 : 0]+长度[15 : 12]+数据1[23 : 16]+...+数据8[79: 72];
+uint8_t bsp_can_rece_std(uint8_t *buf)
+{
+    if ((uint8_t)(CAN1->RF0R & (uint32_t)0x03) == 0)
+    {
+        return 1;
+    }
+
+    uint32_t StdId = (uint32_t)0x000007FF & (CAN1->sFIFOMailBox[CAN_FIFO0].RIR >> 21);
+    uint8_t DLC = (uint8_t)0x0F & CAN1->sFIFOMailBox[CAN_FIFO0].RDTR;
+    buf[0] = StdId & 0xFF;
+    buf[1] = ((StdId >> 4) & 0x70) | (DLC & 0x0F);
+    buf[2 + 0] = (uint8_t)0xFF & CAN1->sFIFOMailBox[CAN_FIFO0].RDLR;
+    buf[2 + 1] = (uint8_t)0xFF & (CAN1->sFIFOMailBox[CAN_FIFO0].RDLR >> 8);
+    buf[2 + 2] = (uint8_t)0xFF & (CAN1->sFIFOMailBox[CAN_FIFO0].RDLR >> 16);
+    buf[2 + 3] = (uint8_t)0xFF & (CAN1->sFIFOMailBox[CAN_FIFO0].RDLR >> 24);
+    buf[2 + 4] = (uint8_t)0xFF & CAN1->sFIFOMailBox[CAN_FIFO0].RDHR;
+    buf[2 + 5] = (uint8_t)0xFF & (CAN1->sFIFOMailBox[CAN_FIFO0].RDHR >> 8);
+    buf[2 + 6] = (uint8_t)0xFF & (CAN1->sFIFOMailBox[CAN_FIFO0].RDHR >> 16);
+    buf[2 + 7] = (uint8_t)0xFF & (CAN1->sFIFOMailBox[CAN_FIFO0].RDHR >> 24);
+    CAN1->RF0R |= CAN_RF0R_RFOM0;
 
     return 0;
 }
