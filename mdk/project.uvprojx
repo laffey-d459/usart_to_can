@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER</Define>
               <Undefine></Undefine>
-              <IncludePath>..\bsp;..\user;..\library;..\system;..\hardwire;..\communication\usart;..\common\common_crc;..\common\common_soft_register;..\common\common_ring_buffer;..\common\common_serial</IncludePath>
+              <IncludePath>..\bsp;..\user;..\library;..\system;..\hardwire;..\communication\usart;..\communication\usart\callback;..\common\common_crc;..\common\common_soft_register;..\common\common_ring_buffer;..\common\common_serial</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -628,6 +628,11 @@
               <FileName>sreg_dict.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\communication\usart\sreg_dict.c</FilePath>
+            </File>
+            <File>
+              <FileName>sreg_callback_0x0000.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\communication\usart\callback\sreg_callback_0x0000.c</FilePath>
             </File>
           </Files>
         </Group>

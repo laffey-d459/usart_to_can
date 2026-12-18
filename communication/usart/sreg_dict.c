@@ -1,10 +1,10 @@
 #include "sreg_dict.h"
 
 sreg_struct_t sreg_dict_table[] = {
-    {1, SREG_PERM_RW, &device_addr, 0}, // 设备地址
-    {2, SREG_PERM_RW, &usart_baund, 0}, // USART 波特率
-    {2, SREG_PERM_RW, &can_initstruct.CAN_Prescaler, 0}, // CAN 时钟分频
-    {2, SREG_PERM_RW, &can_bit_time, 0}, // CAN 位时间
+    {1, SREG_PERM_RW, &device_addr, sreg_0x0001callback}, // 设备地址
+    {2, SREG_PERM_RW, &usart_baund, sreg_0x0002callback}, // USART 波特率
+    {2, SREG_PERM_RW, &can_initstruct.CAN_Prescaler, sreg_0x0004callback}, // CAN 时钟分频
+    {2, SREG_PERM_RW, &can_bit_time, sreg_0x0005callback}, // CAN 位时间
 };
 
 SREG_STATE_T __sreg_get_baseaddr(uint16_t reg_addr, sreg_struct_t **baseaddr)

@@ -23,6 +23,9 @@ void task_sensor(void)
     }
     if (press_time >= KEY_TIM_RESTORE_FACTORY)
     {
+        EE_WriteVariable(VADDR_VERSION, 0x0000);
+        __set_FAULTMASK(1);
+        NVIC_SystemReset();
     }
 }
 
