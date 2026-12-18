@@ -10,8 +10,8 @@ uint16_t VirtAddVarTab[VADDR_TOTAL] = {
     VADDR_CAN_CLOCK_PSC,
     VADDR_CAN_BIT_TIME};
 
-uint16_t device_version = 0x001;                          // 固件版本
-uint16_t can_bit_time = 0x0C | (0x03 << 5) | (0x00 << 9); // CAN 通信位时间
+uint16_t device_version = 0x001;                  // 固件版本
+uint16_t can_bit_time = 13 | (4 << 5) | (1 << 9); // CAN 通信位时间
 
 extern uint16_t usart_baund;
 extern uint8_t device_addr;
