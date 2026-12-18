@@ -30,6 +30,8 @@ void board_init(void)
 
     bsp_gpio_usart2_init();
     bsp_gpio_can_init();
+    bsp_gpio_key_init();
+    bsp_gpio_led_init();
 
     bsp_dma1_ch6_init();
     bsp_dma1_ch7_init();
@@ -37,4 +39,6 @@ void board_init(void)
     bsp_uart2_init();
 
     bsp_can_init();
+
+    bsp_tim2_init();
 }
