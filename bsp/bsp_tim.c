@@ -4,7 +4,7 @@
 /// @brief tim2初始化
 /// @param void
 /// @return void
-/// @note 周期 1ms
+/// @note 周期 0.5ms
 void bsp_tim2_init(void)
 {
     TIM_TimeBaseInitTypeDef tim_initstruct;

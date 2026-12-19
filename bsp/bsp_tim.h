@@ -13,7 +13,6 @@ void bsp_tim2_init(void);
 /// @param T 任务的周期（单位 ms）（取值 0 ~ 65535/TIM_MS_TO_TICK(1) ）
 /// @param FUNC 任务函数指针
 /// @return void
-/// @note CLOCK_TASK(1, 2){TASK_A();}，代表每 2ms 调用一次 TASK_A
 #define CLOCK_TASK(ID, T, FUNC)                                                 \
     do                                                                          \
     {                                                                           \
