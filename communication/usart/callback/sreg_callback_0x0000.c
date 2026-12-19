@@ -112,3 +112,50 @@ SREG_STATE_T sreg_0x0005callback(void *hsreg_table, void *buf, size_t data_size)
 
     return SREG_OK;
 }
+
+/// @brief 0x00F0 恢复出厂设置回调
+/// @param hsreg_table 软件寄存器表句柄
+/// @retval SREG_OK 操作成功
+/// @retval SREG_SIZE_ERROR 数据长度错误
+/// @retval SREG_OVER_RANGE 数据超出范围
+/// @retval SREG_STATE_CONFLICT FLASH 出错
+SREG_STATE_T sreg_0x00F0callback(void *hsreg_table, void *buf, size_t data_size)
+{
+    uint16_t t_data = 0;
+    if (data_size != 2)
+    {
+        return SREG_SIZE_ERROR;
+    }
+    memcpy(&t_data, buf, data_size);
+    if (t_data != 0x4641) //'FA'
+    {
+        return SREG_OVER_RANGE;
+    }
+    EE_WriteVariable(VADDR_VERSION, 0x0000);
+
+    return SREG_OK;
+}
+
+/// @brief 0x00F1 复位设备回调
+/// @param hsreg_table 软件寄存器表句柄
+/// @retval SREG_OK 操作成功
+/// @retval SREG_SIZE_ERROR 数据长度错误
+/// @retval SREG_OVER_RANGE 数据超出范围
+/// @retval SREG_STATE_CONFLICT FLASH 出错
+SREG_STATE_T sreg_0x00F1callback(void *hsreg_table, void *buf, size_t data_size)
+{
+    uint16_t t_data = 0;
+    if (data_size != 2)
+    {
+        return SREG_SIZE_ERROR;
+    }
+    memcpy(&t_data, buf, data_size);
+    if (t_data != 0x5253) //'RS'
+    {
+        return SREG_OVER_RANGE;
+    }
+    __set_FAULTMASK(1);
+    NVIC_SystemReset();
+    
+    return SREG_OK;
+}

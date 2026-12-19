@@ -12,6 +12,8 @@ uint16_t VirtAddVarTab[VADDR_TOTAL] = {
 
 uint16_t device_version = 0x001;                  // 固件版本
 uint16_t can_bit_time = 13 | (4 << 5) | (1 << 9); // CAN 通信位时间
+uint16_t refactory = 0;                           // 恢复出厂设置
+uint16_t rstdevice = 0;                           // 复位设备
 
 extern uint16_t usart_baund;
 extern uint8_t device_addr;
@@ -86,7 +88,7 @@ void task_data(void)
     {
         switch (t_mes->cmd)
         {
-        case FUNC_CODE_READ_SINGLE:
+        case TDATA_CMD_TCOM_READ_SREG:
             if (sreg_get_mem_size(t_mes->sreg_addr, &mem_size) == SREG_OK)
             {
                 if (sreg_read(t_mes->sreg_addr, &tcom_buf[2], mem_size) == SREG_OK)
@@ -105,7 +107,7 @@ void task_data(void)
                 }
             }
             break;
-        case FUNC_CODE_WRITE_SINGLE:
+        case TDATA_CMD_TCOM_WRITE_SREG:
             if (sreg_get_mem_size(t_mes->sreg_addr, &mem_size) == SREG_OK)
             {
                 if (sreg_write(t_mes->sreg_addr, &t_mes->data, mem_size) == SREG_OK)
@@ -118,6 +120,12 @@ void task_data(void)
                     tcom_cb_mes.byte_size = 4;
                     tcom_post_mes(&tcom_cb_mes);
                 }
+            }
+            break;
+        case TDATA_CMD_INTE_WRITE_SREG:
+            if (sreg_get_mem_size(t_mes->sreg_addr, &mem_size) == SREG_OK)
+            {
+                sreg_write(t_mes->sreg_addr, &t_mes->data, mem_size);
             }
             break;
 

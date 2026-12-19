@@ -2,7 +2,7 @@
     "version": "2.0.0",
     "last_output_path": "D:/ProgramData/mcu_project/stm/f103/标准库/usart_to_can/communication/usart/sreg_dict.c",
     "created_time": "2026-12-10 22:33:04",
-    "modified_time": "2026-12-18 22:21:54",
+    "modified_time": "2026-12-19 10:27:59",
     "perm_options": [
         "SREG_PERM_RW",
         "SREG_PERM_RO",
@@ -47,6 +47,24 @@
             "var_type": "2",
             "perm": "SREG_PERM_RW",
             "has_callback": "sreg_0x0005callback"
+        },
+        {
+            "obj_addr": "0x00F0",
+            "var_c_type": "uint16_t",
+            "var_name": "refactory",
+            "group_desc": "恢复出厂设置",
+            "var_type": "2",
+            "perm": "SREG_PERM_RW",
+            "has_callback": "sreg_0x00F0callback"
+        },
+        {
+            "obj_addr": "0x00F1",
+            "var_c_type": "uint16_t",
+            "var_name": "rstdevice",
+            "group_desc": "复位设备",
+            "var_type": "2",
+            "perm": "SREG_PERM_RW",
+            "has_callback": "sreg_0x00F1callback"
         }
     ]
 }

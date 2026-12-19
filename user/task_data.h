@@ -15,6 +15,13 @@ typedef enum
     VADDR_TOTAL,
 } VIRTUAL_ADDR;
 
+enum
+{
+    TDATA_CMD_TCOM_READ_SREG,  // 主机读
+    TDATA_CMD_TCOM_WRITE_SREG, // 主机写
+    TDATA_CMD_INTE_WRITE_SREG, // 内部写
+};
+
 typedef struct
 {
     uint8_t cmd;        // 指令码

@@ -59,7 +59,7 @@ void task_analy_usart_frame(uint8_t *buf, size_t byte_size)
         {
             return;
         }
-        tdata_mes.cmd = FUNC_CODE_READ_SINGLE;
+        tdata_mes.cmd = TDATA_CMD_TCOM_READ_SREG;
         memcpy(&tdata_mes.sreg_addr, &buf[2], 2);
         tdata_post_mes(&tdata_mes);
         break;
@@ -68,7 +68,7 @@ void task_analy_usart_frame(uint8_t *buf, size_t byte_size)
         {
             return;
         }
-        tdata_mes.cmd = FUNC_CODE_WRITE_SINGLE;
+        tdata_mes.cmd = TDATA_CMD_TCOM_WRITE_SREG;
         memcpy(&tdata_mes.sreg_addr, &buf[2], 4);
         tdata_post_mes(&tdata_mes);
         break;

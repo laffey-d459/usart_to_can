@@ -24,6 +24,10 @@ extern CAN_InitTypeDef can_initstruct;
 extern SREG_STATE_T sreg_0x0004callback(void *hsreg_table, void *buf, size_t data_size);
 extern uint16_t can_bit_time;
 extern SREG_STATE_T sreg_0x0005callback(void *hsreg_table, void *buf, size_t data_size);
+extern uint16_t refactory;
+extern SREG_STATE_T sreg_0x00F0callback(void *hsreg_table, void *buf, size_t data_size);
+extern uint16_t rstdevice;
+extern SREG_STATE_T sreg_0x00F1callback(void *hsreg_table, void *buf, size_t data_size);
 
 /* ========================================================================================= */
 
