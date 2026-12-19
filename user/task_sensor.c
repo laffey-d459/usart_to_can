@@ -6,6 +6,7 @@
 #define KEY_TIM_RESTORE_FACTORY (3000) // 长按阈值--恢复出厂设置（单位 ms）
 
 static void task_key(uint16_t call_period);
+static void task_led(uint16_t call_period);
 static uint8_t key_scan(uint16_t call_period);
 
 void task_sensor_init(void)
@@ -15,6 +16,39 @@ void task_sensor_init(void)
 void task_sensor(void)
 {
     task_key(TASK_SENSOR_PERIOD);
+    task_led(TASK_SENSOR_PERIOD);
+}
+
+/// @brief LED 任务
+/// @param call_period 任务调用周期
+/// @return void
+static void task_led(uint16_t call_period)
+{
+    static uint8_t state_key = 0;
+    static uint16_t led_time = 0;
+
+    switch (state_key)
+    {
+    case 0:
+        led_time++;
+        if (led_time % 100 == 0)
+        {
+            bsp_gpio_toggle_led();
+        }
+        if (led_time > 600)
+        {
+            led_time = 0;
+            state_key++;
+        }
+
+        break;
+    case 1:
+        bsp_gpio_set_led(1);
+        break;
+    default:
+        state_key = 0;
+        break;
+    }
 }
 
 /// @brief 按键任务

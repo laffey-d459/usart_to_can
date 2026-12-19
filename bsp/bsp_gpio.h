@@ -5,6 +5,7 @@
 
 static inline uint8_t bsp_gpio_get_key(void) __attribute__((__always_inline__));
 static inline void bsp_gpio_set_led(uint8_t state) __attribute__((__always_inline__));
+static inline void bsp_gpio_toggle_led(void) __attribute__((__always_inline__));
 
 #define PORT_USART2_TX GPIOA
 #define PIN_USART2_TX GPIO_Pin_2
@@ -31,7 +32,7 @@ void bsp_gpio_led_init(void);
 /// @param void
 /// @retval 0 低电平
 /// @retval 1 高电平
-uint8_t bsp_gpio_get_key(void)
+static inline uint8_t bsp_gpio_get_key(void)
 {
     return ((PORT_KEY->IDR & PIN_KEY) != (uint32_t)Bit_RESET) ? 1 : 0;
 }
@@ -41,7 +42,7 @@ uint8_t bsp_gpio_get_key(void)
 ///         0 灭；
 ///         1 亮；
 /// @return void
-void bsp_gpio_set_led(uint8_t state)
+static inline void bsp_gpio_set_led(uint8_t state)
 {
     if (state == 0)
     {
@@ -51,6 +52,14 @@ void bsp_gpio_set_led(uint8_t state)
     {
         PORT_LED->BRR = PIN_LED;
     }
+}
+
+/// @brief 翻转led状态
+/// @param void
+/// @return void
+static inline void bsp_gpio_toggle_led(void)
+{
+    (PORT_LED->ODR ^= PIN_LED);
 }
 
 #endif
