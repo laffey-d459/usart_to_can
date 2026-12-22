@@ -61,9 +61,17 @@ void USART2_IRQHandler(void)
         (void)USART2->SR;
         (void)USART2->DR;
 
-        DMA1_Channel6->CCR &= (uint16_t)(~DMA_CCR6_EN);
-        task_analy_usart_frame(dma_usart_rx_buf, sizeof(dma_usart_rx_buf) - DMA1_Channel6->CNDTR);
-        start_usart_rx_dma((uint32_t)dma_usart_rx_buf, DMA_USART_RX_BUF_SIZE);
+        TIM1->CNT = 0;
+        USART2->CR1 |= 1 << 5;
+        TIM1->CR1 |= 1;
+    }
+
+    if ((t_sr & (1 << 5)) != 0) // RXNE
+    {
+        USART2->SR &= ~(1 << 5);
+
+        USART2->CR1 &= ~(1 << 5);
+        TIM1->CR1 &= ~(1);
     }
 
     if ((t_sr & (1 << 6)) != 0) // TC
@@ -93,5 +101,17 @@ void USB_LP_CAN1_RX0_IRQHandler(void)
         {
             tcan_analy_frame(can_frame_buf, 2 + (can_frame_buf[1] & 0x0F));
         }
+    }
+}
+
+void TIM1_UP_IRQHandler(void)
+{
+    if (TIM1->SR & TIM_IT_Update != 0)
+    {
+        TIM1->SR = (uint16_t)~TIM_IT_Update;
+
+        DMA1_Channel6->CCR &= (uint16_t)(~DMA_CCR6_EN);
+        task_analy_usart_frame(dma_usart_rx_buf, sizeof(dma_usart_rx_buf) - DMA1_Channel6->CNDTR);
+        start_usart_rx_dma((uint32_t)dma_usart_rx_buf, DMA_USART_RX_BUF_SIZE);
     }
 }

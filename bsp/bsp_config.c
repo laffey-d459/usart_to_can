@@ -23,6 +23,10 @@ void board_init(void)
     nvic_init_struct.NVIC_IRQChannelPreemptionPriority = 3;
     nvic_init_struct.NVIC_IRQChannelSubPriority = 0;
     NVIC_Init(&nvic_init_struct);
+    nvic_init_struct.NVIC_IRQChannel = TIM1_UP_IRQn;
+    nvic_init_struct.NVIC_IRQChannelPreemptionPriority = 1;
+    nvic_init_struct.NVIC_IRQChannelSubPriority = 0;
+    NVIC_Init(&nvic_init_struct);
 
     bsp_periph_clock_init();
 
@@ -40,5 +44,6 @@ void board_init(void)
 
     bsp_can_init();
 
+    bsp_tim1_init();
     bsp_tim2_init();
 }
