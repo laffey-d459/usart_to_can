@@ -1,6 +1,7 @@
 #ifndef _BSP_TIM_H_
 #define _BSP_TIM_H_
 
+void bsp_tim1_init(void);
 void bsp_tim2_init(void);
 
 /// @brief 指定的ms级时间转成对应定时器的tick
