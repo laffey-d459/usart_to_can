@@ -129,6 +129,12 @@ uint8_t bsp_can_rece_std(uint8_t *buf)
         return 1;
     }
 
+    if (((uint8_t)0x04 & CAN1->sFIFOMailBox[CAN_FIFO0].RIR) != CAN_Id_Standard)
+    {
+        CAN1->RF0R |= CAN_RF0R_RFOM0;
+        return 1;
+    }
+
     uint32_t StdId = (uint32_t)0x000007FF & (CAN1->sFIFOMailBox[CAN_FIFO0].RIR >> 21);
     uint8_t DLC = (uint8_t)0x0F & CAN1->sFIFOMailBox[CAN_FIFO0].RDTR;
     buf[0] = StdId & 0xFF;
