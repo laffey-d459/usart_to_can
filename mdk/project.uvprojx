@@ -634,6 +634,11 @@
               <FileType>1</FileType>
               <FilePath>..\communication\usart\callback\sreg_callback_0x0000.c</FilePath>
             </File>
+            <File>
+              <FileName>sreg_callback_0x1000.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\communication\usart\callback\sreg_callback_0x1000.c</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

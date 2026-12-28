@@ -17,8 +17,27 @@ CAN_InitTypeDef can_initstruct = {
     .CAN_SJW = CAN_SJW_1tq,
     .CAN_Prescaler = 4,
 };
-CAN_FilterInitTypeDef can_filter_initstruct[4] = {
-    [0] = {
+uint16_t can_filter_enable = 0x0001;
+canid_filter_config_t can_filter_config[CAN_FILTER_BANK_NUM] = {0};
+
+/// @brief 把软件寄存器格式的过滤项（ID + 掩码）转换成 bxCAN 的 16 位过滤项
+/// @param id 寄存器格式的 ID：bit10~bit0 = CANID、bit15~bit11 保留
+/// @param mask 寄存器格式的掩码，位段与 id 相同
+/// @param reg_id 输出的过滤项 ID 值
+/// @param reg_mask 输出的过滤项掩码值
+/// @note 转换时强制 IDE 、RTR 位参与匹配且 ID 中为 0，只有标准数据帧能被命中
+static void can_filter_item_convert(uint16_t id, uint16_t mask, uint16_t *reg_id, uint16_t *reg_mask)
+{
+    *reg_id = (uint16_t)(((uint32_t)(id & 0x07FF) << 5) & (~((uint32_t)1 << 4)) & (~((uint32_t)1 << 3)));
+    *reg_mask = (uint16_t)(((uint32_t)(mask & 0x07FF) << 5) | ((uint32_t)1 << 4) | ((uint32_t)1 << 3));
+}
+
+/// @brief 按当前配置初始化 14 个过滤器组
+/// @param void
+/// @return void
+static void can_filter_apply(void)
+{
+    CAN_FilterInitTypeDef t_filter_initstruct = {
         .CAN_FilterNumber = 0,
         .CAN_FilterMode = CAN_FilterMode_IdMask,
         .CAN_FilterScale = CAN_FilterScale_16bit,
@@ -27,42 +46,22 @@ CAN_FilterInitTypeDef can_filter_initstruct[4] = {
         .CAN_FilterMaskIdHigh = 0x0000,
         .CAN_FilterMaskIdLow = 0x0000,
         .CAN_FilterFIFOAssignment = CAN_Filter_FIFO0,
-        .CAN_FilterActivation = ENABLE,
-    },
-    [1] = {
-        .CAN_FilterNumber = 1,
-        .CAN_FilterMode = CAN_FilterMode_IdMask,
-        .CAN_FilterScale = CAN_FilterScale_16bit,
-        .CAN_FilterIdHigh = 0x0000,
-        .CAN_FilterIdLow = 0x0000,
-        .CAN_FilterMaskIdHigh = 0x0000,
-        .CAN_FilterMaskIdLow = 0x0000,
-        .CAN_FilterFIFOAssignment = CAN_Filter_FIFO0,
         .CAN_FilterActivation = DISABLE,
-    },
-    [2] = {
-        .CAN_FilterNumber = 2,
-        .CAN_FilterMode = CAN_FilterMode_IdMask,
-        .CAN_FilterScale = CAN_FilterScale_16bit,
-        .CAN_FilterIdHigh = 0x0000,
-        .CAN_FilterIdLow = 0x0000,
-        .CAN_FilterMaskIdHigh = 0x0000,
-        .CAN_FilterMaskIdLow = 0x0000,
-        .CAN_FilterFIFOAssignment = CAN_Filter_FIFO0,
-        .CAN_FilterActivation = DISABLE,
-    },
-    [3] = {
-        .CAN_FilterNumber = 3,
-        .CAN_FilterMode = CAN_FilterMode_IdMask,
-        .CAN_FilterScale = CAN_FilterScale_16bit,
-        .CAN_FilterIdHigh = 0x0000,
-        .CAN_FilterIdLow = 0x0000,
-        .CAN_FilterMaskIdHigh = 0x0000,
-        .CAN_FilterMaskIdLow = 0x0000,
-        .CAN_FilterFIFOAssignment = CAN_Filter_FIFO0,
-        .CAN_FilterActivation = DISABLE,
-    },
-};
+    };
+    for (uint8_t i = 0; i < CAN_FILTER_BANK_NUM; i++)
+    {
+        t_filter_initstruct.CAN_FilterNumber = i;
+
+        can_filter_item_convert(can_filter_config[i].filter_id_low, can_filter_config[i].filter_id_low_mask,
+                                &t_filter_initstruct.CAN_FilterIdLow, &t_filter_initstruct.CAN_FilterMaskIdLow);
+        can_filter_item_convert(can_filter_config[i].filter_id_high, can_filter_config[i].filter_id_high_mask,
+                                &t_filter_initstruct.CAN_FilterIdHigh, &t_filter_initstruct.CAN_FilterMaskIdHigh);
+
+        t_filter_initstruct.CAN_FilterActivation = ((can_filter_enable & (uint16_t)(1U << i)) != 0) ? ENABLE : DISABLE;
+
+        CAN_FilterInit(&t_filter_initstruct);
+    }
+}
 
 /// @brief can 初始化
 /// @param void
@@ -71,10 +70,7 @@ void bsp_can_init(void)
 {
     CAN_Init(CAN1, &can_initstruct);
 
-    for (size_t i = 0; i < sizeof(can_filter_initstruct) / sizeof(can_filter_initstruct[0]); i++)
-    {
-        CAN_FilterInit(&can_filter_initstruct[i]);
-    }
+    can_filter_apply();
 
     CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE);
     CAN_ITConfig(CAN1, CAN_IT_TME, ENABLE);
@@ -126,12 +122,6 @@ uint8_t bsp_can_rece_std(uint8_t *buf)
 {
     if ((uint8_t)(CAN1->RF0R & (uint32_t)0x03) == 0)
     {
-        return 1;
-    }
-
-    if (((uint8_t)0x04 & CAN1->sFIFOMailBox[CAN_FIFO0].RIR) != CAN_Id_Standard)
-    {
-        CAN1->RF0R |= CAN_RF0R_RFOM0;
         return 1;
     }
 

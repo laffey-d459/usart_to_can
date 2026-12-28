@@ -8,7 +8,65 @@ uint16_t VirtAddVarTab[VADDR_TOTAL] = {
     VADDR_DEVICE_ADDR,
     VADDR_USART_BAUND,
     VADDR_CAN_CLOCK_PSC,
-    VADDR_CAN_BIT_TIME};
+    VADDR_CAN_BIT_TIME,
+    VADDR_CAN_FILTER_ENABLE,
+    VADDR_CANID_FILTER0_ID1,
+    VADDR_CANID_FILTER0_ID1_MASK,
+    VADDR_CANID_FILTER0_ID2,
+    VADDR_CANID_FILTER0_ID2_MASK,
+    VADDR_CANID_FILTER1_ID1,
+    VADDR_CANID_FILTER1_ID1_MASK,
+    VADDR_CANID_FILTER1_ID2,
+    VADDR_CANID_FILTER1_ID2_MASK,
+    VADDR_CANID_FILTER2_ID1,
+    VADDR_CANID_FILTER2_ID1_MASK,
+    VADDR_CANID_FILTER2_ID2,
+    VADDR_CANID_FILTER2_ID2_MASK,
+    VADDR_CANID_FILTER3_ID1,
+    VADDR_CANID_FILTER3_ID1_MASK,
+    VADDR_CANID_FILTER3_ID2,
+    VADDR_CANID_FILTER3_ID2_MASK,
+    VADDR_CANID_FILTER4_ID1,
+    VADDR_CANID_FILTER4_ID1_MASK,
+    VADDR_CANID_FILTER4_ID2,
+    VADDR_CANID_FILTER4_ID2_MASK,
+    VADDR_CANID_FILTER5_ID1,
+    VADDR_CANID_FILTER5_ID1_MASK,
+    VADDR_CANID_FILTER5_ID2,
+    VADDR_CANID_FILTER5_ID2_MASK,
+    VADDR_CANID_FILTER6_ID1,
+    VADDR_CANID_FILTER6_ID1_MASK,
+    VADDR_CANID_FILTER6_ID2,
+    VADDR_CANID_FILTER6_ID2_MASK,
+    VADDR_CANID_FILTER7_ID1,
+    VADDR_CANID_FILTER7_ID1_MASK,
+    VADDR_CANID_FILTER7_ID2,
+    VADDR_CANID_FILTER7_ID2_MASK,
+    VADDR_CANID_FILTER8_ID1,
+    VADDR_CANID_FILTER8_ID1_MASK,
+    VADDR_CANID_FILTER8_ID2,
+    VADDR_CANID_FILTER8_ID2_MASK,
+    VADDR_CANID_FILTER9_ID1,
+    VADDR_CANID_FILTER9_ID1_MASK,
+    VADDR_CANID_FILTER9_ID2,
+    VADDR_CANID_FILTER9_ID2_MASK,
+    VADDR_CANID_FILTER10_ID1,
+    VADDR_CANID_FILTER10_ID1_MASK,
+    VADDR_CANID_FILTER10_ID2,
+    VADDR_CANID_FILTER10_ID2_MASK,
+    VADDR_CANID_FILTER11_ID1,
+    VADDR_CANID_FILTER11_ID1_MASK,
+    VADDR_CANID_FILTER11_ID2,
+    VADDR_CANID_FILTER11_ID2_MASK,
+    VADDR_CANID_FILTER12_ID1,
+    VADDR_CANID_FILTER12_ID1_MASK,
+    VADDR_CANID_FILTER12_ID2,
+    VADDR_CANID_FILTER12_ID2_MASK,
+    VADDR_CANID_FILTER13_ID1,
+    VADDR_CANID_FILTER13_ID1_MASK,
+    VADDR_CANID_FILTER13_ID2,
+    VADDR_CANID_FILTER13_ID2_MASK,
+};
 
 uint16_t device_version = 0x001;                  // 固件版本
 uint16_t can_bit_time = 13 | (4 << 5) | (1 << 9); // CAN 通信位时间
@@ -18,6 +76,7 @@ uint16_t rstdevice = 0;                           // 复位设备
 extern uint16_t usart_baund;
 extern uint8_t device_addr;
 extern CAN_InitTypeDef can_initstruct;
+extern canid_filter_config_t can_filter_config[CAN_FILTER_BANK_NUM];
 
 brb_t h_rb_tdata = {0};
 uint8_t tdata_ring_buf[128] = {0};
@@ -57,6 +116,29 @@ void task_data_init(void)
         {
             return;
         }
+        if (EE_WriteVariable(VADDR_CAN_FILTER_ENABLE, can_filter_enable) != FLASH_COMPLETE)
+        {
+            return;
+        }
+        for (uint8_t i = 0; i < CAN_FILTER_BANK_NUM; i++)
+        {
+            if (EE_WriteVariable(VADDR_CANID_FILTER(i, CANID_FILTER_FIELD_ID1), can_filter_config[i].filter_id_low) != FLASH_COMPLETE)
+            {
+                return;
+            }
+            if (EE_WriteVariable(VADDR_CANID_FILTER(i, CANID_FILTER_FIELD_ID1_MASK), can_filter_config[i].filter_id_low_mask) != FLASH_COMPLETE)
+            {
+                return;
+            }
+            if (EE_WriteVariable(VADDR_CANID_FILTER(i, CANID_FILTER_FIELD_ID2), can_filter_config[i].filter_id_high) != FLASH_COMPLETE)
+            {
+                return;
+            }
+            if (EE_WriteVariable(VADDR_CANID_FILTER(i, CANID_FILTER_FIELD_ID2_MASK), can_filter_config[i].filter_id_high_mask) != FLASH_COMPLETE)
+            {
+                return;
+            }
+        }
 
         EE_WriteVariable(VADDR_VERSION, device_version);
         return;
@@ -74,6 +156,14 @@ void task_data_init(void)
         can_initstruct.CAN_BS1 = (can_bit_time & 0x1F) - 1;
         can_initstruct.CAN_BS2 = ((can_bit_time >> 5) & 0x0F) - 1;
         can_initstruct.CAN_SJW = ((can_bit_time >> 9) & 0x07) - 1;
+    }
+    EE_ReadVariable(VADDR_CAN_FILTER_ENABLE, &can_filter_enable);
+    for (uint8_t i = 0; i < CAN_FILTER_BANK_NUM; i++)
+    {
+        EE_ReadVariable(VADDR_CANID_FILTER(i, CANID_FILTER_FIELD_ID1), &can_filter_config[i].filter_id_low);
+        EE_ReadVariable(VADDR_CANID_FILTER(i, CANID_FILTER_FIELD_ID1_MASK), &can_filter_config[i].filter_id_low_mask);
+        EE_ReadVariable(VADDR_CANID_FILTER(i, CANID_FILTER_FIELD_ID2), &can_filter_config[i].filter_id_high);
+        EE_ReadVariable(VADDR_CANID_FILTER(i, CANID_FILTER_FIELD_ID2_MASK), &can_filter_config[i].filter_id_high_mask);
     }
 }
 
